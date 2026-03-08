@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือการใช้งาน LINE Chatbot - กองการศึกษา เทศบาลตำบลหัวดง</title>
+    
+    <!-- ฟอนต์ Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS สำหรับจัดการความสวยงาม -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans Thai"', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- ตั้งค่า Module Imports (React และ Lucide Icons) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.2.0",
+          "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+          "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+        }
+      }
+    </script>
+
+    <!-- Babel สำหรับประมวลผลโค้ด React ให้ทำงานบนเบราว์เซอร์ได้โดยตรง -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#F8FAFC]">
+    
+    <!-- จุดที่ระบบจะนำแอปพลิเคชันมาแสดงผล -->
+    <div id="root"></div>
+
+    <!-- โค้ดหลักของแอปพลิเคชัน -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+          Smartphone, School, Baby, Trophy, Tent, Globe, HelpCircle, 
+          MessageCircle, Link as LinkIcon, Download, CheckCircle, 
+          ChevronRight, ArrowRight, FileText, QrCode, ShieldCheck,
+          X, ArrowLeft, Sparkles, BookOpen, Lightbulb, Code, HeartHandshake
+        } from 'lucide-react';
+
+        // --- Theme Dictionary ---
+        const themes = {
+          slate: { bg: 'bg-slate-50', text: 'text-slate-800', border: 'border-slate-200', icon: 'text-slate-500', light: 'bg-slate-100', activeBg: 'bg-slate-800', activeText: 'text-white' },
+          blue: { bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-200', icon: 'text-blue-500', light: 'bg-blue-100', activeBg: 'bg-blue-600', activeText: 'text-white' },
+          pink: { bg: 'bg-pink-50', text: 'text-pink-800', border: 'border-pink-200', icon: 'text-pink-500', light: 'bg-pink-100', activeBg: 'bg-pink-600', activeText: 'text-white' },
+          orange: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-200', icon: 'text-orange-500', light: 'bg-orange-100', activeBg: 'bg-orange-500', activeText: 'text-white' },
+          purple: { bg: 'bg-purple-50', text: 'text-purple-800', border: 'border-purple-200', icon: 'text-purple-500', light: 'bg-purple-100', activeBg: 'bg-purple-600', activeText: 'text-white' },
+          teal: { bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200', icon: 'text-teal-500', light: 'bg-teal-100', activeBg: 'bg-teal-600', activeText: 'text-white' },
+          red: { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-200', icon: 'text-rose-500', light: 'bg-rose-100', activeBg: 'bg-rose-600', activeText: 'text-white' }
+        };
+
+        // --- Reusable Image Placeholder Component ---
+        const ImagePlaceholder = ({ text, height = "h-36 sm:h-44 md:h-52" }) => (
+          <div className={`w-full ${height} bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl border border-white/60 shadow-inner flex flex-col items-center justify-center p-4 text-center group hover:from-indigo-50 hover:to-blue-50 transition-all duration-500 overflow-hidden relative`}>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/40 rounded-full blur-xl group-hover:bg-blue-200/40 transition-colors duration-500"></div>
+            <Smartphone className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 mb-3 group-hover:scale-110 group-hover:text-indigo-500 transition-all duration-500 relative z-10 drop-shadow-sm" />
+            <div className="relative z-10 px-4 py-2 bg-white/70 backdrop-blur-md rounded-full shadow-sm border border-white/50 group-hover:bg-white/90 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-slate-600">{text}</span>
+            </div>
+          </div>
+        );
+
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('intro');
+          const [isMobileViewOpen, setIsMobileViewOpen] = useState(false);
+
+          const handleMenuClick = (id) => {
+            setActiveTab(id);
+            setIsMobileViewOpen(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+
+          const handleClose = () => {
+            setIsMobileViewOpen(false);
+          };
+
+          const manualData = {
+            intro: {
+              id: 'intro',
+              title: 'เริ่มต้นการใช้งาน',
+              subtitle: 'วิธีเพิ่มเพื่อนและทำความรู้จักกับเมนูหลัก',
+              icon: <QrCode className="w-6 h-6" />,
+              color: 'slate',
+              content: (
+                <div className="space-y-5 md:space-y-8 animate-in fade-in duration-500">
+                  <div className="bg-white p-5 sm:p-6 md:p-8 rounded-3xl shadow-[0_2px_20px_rgb(0,0,0,0.04)] border border-slate-100">
+                    <h3 className="text-lg md:text-xl font-bold text-slate-800 mb-4 md:mb-5 flex items-center gap-3">
+                      <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+                        <MessageCircle className="w-5 h-5 md:w-6 md:h-6" /> 
+                      </div>
+                      1. การเพิ่มเพื่อน (Add Friend)
+                    </h3>
+                    <p className="text-sm md:text-base text-slate-600 mb-5 leading-relaxed">
+                      ประชาชนและผู้ปกครองสามารถเข้าถึงบริการต่างๆ ของกองการศึกษา เทศบาลตำบลหัวดง ได้ง่ายๆ ผ่านแอปพลิเคชัน LINE โดยทำตามขั้นตอนดังนี้:
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
+                      <ul className="space-y-4 text-sm md:text-base text-slate-600">
+                        <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                          <span className="bg-emerald-500 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">1</span>
+                          <span className="mt-0.5">เปิดแอปพลิเคชัน LINE ไปที่หน้าเพิ่มเพื่อน</span>
+                        </li>
+                        <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                          <span className="bg-emerald-500 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">2</span>
+                          <span className="mt-0.5">ค้นหาไอดี <strong className="text-emerald-700">@541kcjov</strong> หรือกดลิงก์ <a href="https://lin.ee/7Kef7GP" target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-600 underline font-medium transition-colors">lin.ee/7Kef7GP</a></span>
+                        </li>
+                        <li className="flex items-start gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                          <span className="bg-emerald-500 text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">3</span>
+                          <span className="mt-0.5">กดปุ่ม <strong className="text-slate-800">"เพิ่มเพื่อน"</strong> เพื่อเริ่มใช้งาน Chatbot</span>
+                        </li>
+                      </ul>
+                      <div className="px-4 flex justify-center">
+                        <div className="w-full max-w-[200px] bg-white p-3 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                          <img 
+                            src="https://res.cloudinary.com/dygneumft/image/upload/v1772928442/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.YOrz2fFF4gAbYqobP5qxfu_AJAcqMX5caT5lecU4bW8_x3kzn7.jpg" 
+                            alt="QR Code กองการศึกษา เทศบาลตำบลหัวดง" 
+                            className="w-full h-auto rounded-xl"
+                          />
+                          <p className="text-center text-xs text-slate-500 mt-2 font-medium">สแกนเพื่อเพิ่มเพื่อน</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-5 sm:p-6 md:p-8 rounded-3xl shadow-[0_2px_20px_rgb(0,0,0,0.04)] border border-slate-100">
+                    <h3 className="text-lg md:text-xl font-bold text-slate-800 mb-3 md:mb-4 flex items-center gap-3">
+                      <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+                        <Sparkles className="w-5 h-5 md:w-6 md:h-6" />
+                      </div>
+                      2. ทำความรู้จัก Rich Menu
+                    </h3>
+                    <p className="text-sm md:text-base text-slate-600 mb-6 leading-relaxed">
+                      เมื่อเข้ามาในห้องแชต ด้านล่างของหน้าจอจะปรากฏเมนูหลัก (Rich Menu) 6 ช่อง ซึ่งเป็นทางลัดเข้าสู่ระบบต่างๆ เพียงแค่ <strong className="text-indigo-600">"กดที่รูปภาพ"</strong> ระบบแชตบอตจะส่งข้อความอัตโนมัติพร้อมให้บริการทันที
+                    </p>
+                    <div className="w-full max-w-2xl mx-auto flex justify-center">
+                      <div className="w-full bg-white p-2 sm:p-3 rounded-3xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772928653/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.uyFWMw3tB8_c92fc0hZg_RiS6WQE1Le9-UtRuoEF0Wk_tckoqd.jpg" 
+                          alt="หน้าจอแชต LINE แสดงปุ่ม Rich Menu" 
+                          className="w-full h-auto rounded-2xl"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mt-6 md:mt-8">
+                      <div className="flex items-center gap-3 p-3 bg-blue-50/50 border border-blue-100 rounded-2xl hover:bg-blue-50 transition-colors">
+                        <div className="p-2 bg-blue-100 text-blue-600 rounded-xl shrink-0"><School className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">1. งานโรงเรียน</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-pink-50/50 border border-pink-100 rounded-2xl hover:bg-pink-50 transition-colors">
+                        <div className="p-2 bg-pink-100 text-pink-600 rounded-xl shrink-0"><Baby className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">2. งาน ศพด.</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-orange-50/50 border border-orange-100 rounded-2xl hover:bg-orange-50 transition-colors">
+                        <div className="p-2 bg-orange-100 text-orange-600 rounded-xl shrink-0"><Trophy className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">3. งานกีฬา</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-purple-50/50 border border-purple-100 rounded-2xl hover:bg-purple-50 transition-colors">
+                        <div className="p-2 bg-purple-100 text-purple-600 rounded-xl shrink-0"><Tent className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">4. งานประเพณี</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-teal-50/50 border border-teal-100 rounded-2xl hover:bg-teal-50 transition-colors">
+                        <div className="p-2 bg-teal-100 text-teal-600 rounded-xl shrink-0"><Globe className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">5. เว็บไซต์</span>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-rose-50/50 border border-rose-100 rounded-2xl hover:bg-rose-50 transition-colors">
+                        <div className="p-2 bg-rose-100 text-rose-600 rounded-xl shrink-0"><HelpCircle className="w-4 h-4 md:w-5 md:h-5"/></div>
+                        <span className="text-sm md:text-base font-bold text-slate-700">6. ช่วยเหลือ</span>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              )
+            },
+            school: {
+              id: 'school',
+              title: 'งานโรงเรียน',
+              subtitle: 'ข้อมูลข่าวสารและมาตรการของโรงเรียนเทศบาลหัวดง',
+              icon: <School className="w-6 h-6" />,
+              color: 'blue',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 sm:p-6 rounded-3xl border border-blue-100/50 shadow-inner">
+                    <p className="text-sm md:text-base text-slate-700 flex flex-wrap items-center gap-3 mb-3">
+                      <span className="font-bold bg-blue-600 text-white px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">วิธีใช้งาน</span>
+                      กดปุ่ม <strong className="text-blue-800">"งานโรงเรียน"</strong> บน Rich Menu หรือพิมพ์ <strong className="text-blue-800">"รร"</strong>
+                    </p>
+                    <p className="text-sm md:text-base text-slate-600 ml-1">แชตบอตจะส่งกล่องข้อความมาให้ 2 หัวข้อ ให้เลือกกดตามต้องการ:</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:-translate-y-1 hover:shadow-lg hover:border-blue-200 transition-all duration-300 group">
+                      <h4 className="font-bold text-base md:text-lg text-blue-800 mb-3 flex items-center gap-3">
+                        <div className="p-2 bg-blue-50 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <Globe className="w-5 h-5" /> 
+                        </div>
+                        ข้อมูลข่าวประชาสัมพันธ์
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">ติดตามข่าวสาร กิจกรรม และความเคลื่อนไหวล่าสุดของโรงเรียนในสังกัด</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772930291/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.JaPB3MKJKYOfnR3EcEHaDoiZqcAK1ov8CtTyNFTh9vg_xqcyaf.jpg" 
+                          alt="ข้อมูลข่าวประชาสัมพันธ์" 
+                          className="w-full h-auto rounded-xl"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:-translate-y-1 hover:shadow-lg hover:border-blue-200 transition-all duration-300 group">
+                      <h4 className="font-bold text-base md:text-lg text-blue-800 mb-3 flex items-center gap-3">
+                        <div className="p-2 bg-blue-50 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <ShieldCheck className="w-5 h-5" /> 
+                        </div>
+                        มาตรการป้องกันโรค
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">อ่านมาตรการควบคุมและป้องกันโรคติดต่อต่างๆ เพื่อความปลอดภัยของนักเรียน</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.hSmHbxP7HgROsBMXJ_hvoHoIMk8WfP8xTHTC77A1AZQ_f3qbqe.jpg" 
+                          alt="มาตรการป้องกันโรค" 
+                          className="w-full h-auto rounded-xl"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            cdc: {
+              id: 'cdc',
+              title: 'งาน ศพด.',
+              subtitle: 'บริการครบวงจรสำหรับศูนย์พัฒนาเด็กเล็กเทศบาลตำบลหัวดง',
+              icon: <Baby className="w-6 h-6" />,
+              color: 'pink',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-gradient-to-r from-pink-50 to-rose-50 p-5 sm:p-6 rounded-3xl border border-pink-100/50 shadow-inner">
+                    <p className="text-sm md:text-base text-slate-700 flex flex-wrap items-center gap-3 mb-3">
+                      <span className="font-bold bg-pink-500 text-white px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">วิธีใช้งาน</span>
+                      กดปุ่ม <strong className="text-pink-700">"งาน ศพด."</strong> บน Rich Menu หรือพิมพ์ <strong className="text-pink-700">"ศพด"</strong>
+                    </p>
+                    <p className="text-sm md:text-base text-slate-600 ml-1">ระบบจะแสดงเมนูหลัก 6 หัวข้อ ซึ่งเป็นศูนย์รวมบริการสำหรับเด็กเล็กและผู้ปกครอง:</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6">
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:border-pink-200 transition-colors">
+                      <h4 className="font-bold text-base md:text-lg text-pink-700 mb-2">1. บทเรียนและสื่อการเรียน</h4>
+                      <p className="text-sm text-slate-600 mb-4">เข้าถึงเอกสารบทเรียน สื่อการสอน สามารถกดดาวน์โหลดมาให้เด็กๆ เรียนรู้ที่บ้านได้</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772929180/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.Q8-O96XdFUoBb0L1XhI2f1G2P1Sx7Mxt8Grqf9-GG68_aiudk0.jpg" 
+                          alt="บทเรียนและสื่อการเรียน" 
+                          className="w-full h-auto rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:border-pink-200 transition-colors">
+                      <h4 className="font-bold text-base md:text-lg text-pink-700 mb-2">2. ระบบส่งงาน</h4>
+                      <p className="text-sm text-slate-600 mb-4">ผู้ปกครองสามารถอัปโหลดไฟล์ผลงานหรือการบ้านของเด็กส่งให้คุณครูผ่านระบบออนไลน์ได้ทันที</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.iHHF1eUgLEgY-Hw4DwUN20GGbl5LSMzi7KXfxy80voo_tffxne.jpg" 
+                          alt="ระบบส่งงาน" 
+                          className="w-full h-auto rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 sm:col-span-2 flex flex-col md:flex-row gap-5 md:gap-8 items-center">
+                      <div className="flex-1">
+                        <div className="inline-flex p-2 bg-pink-100 text-pink-600 rounded-xl mb-3">
+                          <ShieldCheck className="w-6 h-6" />
+                        </div>
+                        <h4 className="font-bold text-lg md:text-xl text-pink-700 mb-3">3. ผลการประเมินพัฒนาการ</h4>
+                        <p className="text-sm text-slate-600 mb-4 leading-relaxed">
+                          ระบบตรวจสอบพัฒนาการเด็ก 4 ด้าน ที่เป็นความลับ ปลอดภัยสูงสุด
+                        </p>
+                        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                          <strong className="text-slate-800 block mb-1">💡 วิธีใช้:</strong> 
+                          <span className="text-sm text-slate-600">ผู้ปกครองต้องขอ "รหัสส่วนตัว" จากคุณครู นำมากรอกในระบบเพื่อดูผลประเมิน และดาวน์โหลดไฟล์หลักฐาน (PDF)</span>
+                        </div>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                          <img 
+                            src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.Etxa92noxA1brAYFo_II9gqetzzPslppCFiuE-mmTDk_avwums.jpg" 
+                            alt="ผลการประเมินพัฒนาการ" 
+                            className="w-full h-auto rounded-xl shadow-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 sm:col-span-2 flex flex-col md:flex-row gap-5 md:gap-8 items-center">
+                      <div className="flex-1">
+                        <h4 className="font-bold text-base md:text-lg text-pink-700 mb-2">4. มาตรการควบคุมโรค</h4>
+                        <p className="text-sm text-slate-600 mb-4">ข้อมูลความรู้และมาตรการป้องกันโรคติดต่อสำหรับวัยเด็กเล็ก</p>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                          <img 
+                            src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.hSmHbxP7HgROsBMXJ_hvoHoIMk8WfP8xTHTC77A1AZQ_f3qbqe.jpg" 
+                            alt="มาตรการควบคุมโรค" 
+                            className="w-full h-auto rounded-xl shadow-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 sm:col-span-2">
+                      <div className="mb-5 text-center md:text-left">
+                        <h4 className="font-bold text-base md:text-lg text-pink-700 mb-2">5-6. แอปพลิเคชันที่เกี่ยวข้อง</h4>
+                        <p className="text-sm text-slate-600">
+                          ประกอบด้วย <strong>App ศพด.</strong> และ <strong>KhunLook App</strong> สำหรับบันทึกสุขภาพเด็ก
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
+                        <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                          <img 
+                            src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.ZrFMmsVuXM8d-htd141IGkfL1VBDbcHwsdU6v25AvpE_wltoe4.jpg" 
+                            alt="แอปพลิเคชัน ศพด." 
+                            className="w-full h-auto rounded-xl shadow-sm"
+                          />
+                        </div>
+                        <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                          <img 
+                            src="https://res.cloudinary.com/dygneumft/image/upload/v1772929181/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.k4TJWElo6hgE_6UQqGGvrK4bz7ktd4ULEeMwFlC0yEY_tvvk97.jpg" 
+                            alt="แอปพลิเคชัน KhunLook" 
+                            className="w-full h-auto rounded-xl shadow-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            sport: {
+              id: 'sport',
+              title: 'งานกีฬา',
+              subtitle: 'ข่าวสารการกีฬา และระบบยืมอุปกรณ์กีฬาออนไลน์',
+              icon: <Trophy className="w-6 h-6" />,
+              color: 'orange',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-5 sm:p-6 rounded-3xl border border-orange-100/50 shadow-inner">
+                    <p className="text-sm md:text-base text-slate-700 flex flex-wrap items-center gap-3 mb-3">
+                      <span className="font-bold bg-orange-500 text-white px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">วิธีใช้งาน</span>
+                      กดปุ่ม <strong className="text-orange-700">"งานกีฬา"</strong> บน Rich Menu หรือพิมพ์ <strong className="text-orange-700">"กีฬา"</strong>
+                    </p>
+                    <p className="text-sm md:text-base text-slate-600 ml-1">แชตบอตจะส่งเมนูตัวเลือก 2 บริการที่เกี่ยวกับด้านนันทนาการ:</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:-translate-y-1 hover:shadow-lg hover:border-orange-200 transition-all duration-300">
+                      <h4 className="font-bold text-base md:text-lg text-orange-600 mb-3 flex items-center gap-2">
+                        <Globe className="w-5 h-5" /> ข่าวประชาสัมพันธ์กีฬา
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">ติดตามข่าวสารการแข่งขัน กิจกรรมด้านการกีฬาและนันทนาการที่จัดโดยกองการศึกษา</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200 grid grid-cols-2 gap-2">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772931100/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.XK1QzKFwSU4Bf26TYcZpD-ihutHskPdi1wmBfb8VrVI_wnubck.jpg" 
+                          alt="ข่าวประชาสัมพันธ์กีฬา 1" 
+                          className="w-full h-auto rounded-xl object-contain"
+                        />
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772931101/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.u-4BTKn9GFQCuLAG3-3XO4RvZJli1P9uUYbcf9XUDTA_rxcqo3.jpg" 
+                          alt="ข่าวประชาสัมพันธ์กีฬา 2" 
+                          className="w-full h-auto rounded-xl object-contain"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 hover:-translate-y-1 hover:shadow-lg hover:border-orange-200 transition-all duration-300">
+                      <h4 className="font-bold text-base md:text-lg text-orange-600 mb-3 flex items-center gap-2">
+                        <CheckCircle className="w-5 h-5" /> ระบบยืมอุปกรณ์กีฬา
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">แพลตฟอร์มสำหรับลงทะเบียน ตรวจสอบอุปกรณ์คงเหลือ และทำรายการยืมออนไลน์</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772930573/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.ZfPyW1d65gyq4Vc4xKI_LTWGFKxz0aKHZnV8gZtR3SU_tc0utr.jpg" 
+                          alt="ระบบยืมอุปกรณ์กีฬา" 
+                          className="w-full h-auto rounded-xl"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            tradition: {
+              id: 'tradition',
+              title: 'งานประเพณี',
+              subtitle: 'สืบสานวัฒนธรรมและประเพณีท้องถิ่นเทศบาลตำบลหัวดง',
+              icon: <Tent className="w-6 h-6" />,
+              color: 'purple',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-white p-6 md:p-8 rounded-3xl shadow-[0_2px_20px_rgb(0,0,0,0.04)] border border-slate-100 text-center">
+                    <div className="inline-flex p-4 bg-purple-100 text-purple-600 rounded-2xl mb-5">
+                      <Tent className="w-10 h-10" />
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-purple-800 mb-4">ข่าวประชาสัมพันธ์งานประเพณี</h3>
+                    <p className="text-base text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                      เพียงแค่กดปุ่ม <strong className="text-purple-600 bg-purple-50 px-2 py-1 rounded">"งานประเพณี"</strong> บนเมนูด้านล่าง ระบบจะพาท่านไปยังเว็บไซต์รวบรวมข้อมูล ข่าวสาร และภาพบรรยากาศการจัดกิจกรรมด้านงานประเพณีและวัฒนธรรมของชุมชนทันที
+                    </p>
+                    <div className="w-full max-w-4xl mx-auto">
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772931100/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.XK1QzKFwSU4Bf26TYcZpD-ihutHskPdi1wmBfb8VrVI_wnubck.jpg" 
+                          alt="ข่าวประชาสัมพันธ์งานประเพณี 1" 
+                          className="w-full h-auto rounded-xl object-contain shadow-sm border border-slate-100"
+                        />
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772931101/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.u-4BTKn9GFQCuLAG3-3XO4RvZJli1P9uUYbcf9XUDTA_rxcqo3.jpg" 
+                          alt="ข่าวประชาสัมพันธ์งานประเพณี 2" 
+                          className="w-full h-auto rounded-xl object-contain shadow-sm border border-slate-100"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            website: {
+              id: 'website',
+              title: 'เว็บไซต์',
+              subtitle: 'ระบบสารสนเทศหลักกองการศึกษา',
+              icon: <Globe className="w-6 h-6" />,
+              color: 'teal',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-white p-6 md:p-8 rounded-3xl shadow-[0_2px_20px_rgb(0,0,0,0.04)] border border-slate-100 text-center">
+                    <div className="inline-flex p-4 bg-teal-100 text-teal-600 rounded-2xl mb-5">
+                      <Globe className="w-10 h-10" />
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-4">ศูนย์กลางข้อมูลกองการศึกษา</h3>
+                    <p className="text-base text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                      กดปุ่ม <strong className="text-teal-600 bg-teal-50 px-2 py-1 rounded">"เว็บไซต์"</strong> เพื่อเปิดหน้าเว็บหลักของกองการศึกษา เทศบาลตำบลหัวดง ซึ่งรวบรวมข้อมูลองค์กร โครงสร้างหน่วยงาน บริการต่างๆ และข้อมูลติดต่อแบบครบวงจร
+                    </p>
+                    <div className="w-full max-w-3xl mx-auto">
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772932030/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/IMG_0258_upk9yd.jpg" 
+                          alt="หน้าแรกเว็บไซต์หลักกองการศึกษา" 
+                          className="w-full h-auto rounded-xl shadow-sm object-contain"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            help: {
+              id: 'help',
+              title: 'ช่วยเหลือ',
+              subtitle: 'ร้องทุกข์ ติดต่อสอบถาม และประเมินความพึงพอใจ',
+              icon: <HelpCircle className="w-6 h-6" />,
+              color: 'red',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-gradient-to-r from-rose-50 to-red-50 p-5 sm:p-6 rounded-3xl border border-rose-100/50 shadow-inner">
+                    <p className="text-sm md:text-base text-slate-700 flex flex-wrap items-center gap-3 mb-3">
+                      <span className="font-bold bg-rose-500 text-white px-4 py-1.5 rounded-full text-xs md:text-sm shadow-sm">วิธีใช้งาน</span>
+                      กดปุ่ม <strong className="text-rose-700">"ช่วยเหลือ"</strong> บน Rich Menu หรือพิมพ์ <strong className="text-rose-700">"ถามตอบ"</strong>
+                    </p>
+                    <p className="text-sm md:text-base text-slate-600 ml-1">ท่านสามารถแจ้งปัญหา ขอรับบริการ หรือให้ข้อเสนอแนะผ่าน 2 ช่องทาง:</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 border-t-4 border-t-rose-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                      <h4 className="font-bold text-base md:text-lg text-slate-800 mb-3 flex items-center gap-2">
+                        <MessageCircle className="w-5 h-5 text-rose-500" /> 1. รับแจ้งเรื่องราวร้องทุกข์
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">ลิงก์สำหรับยื่นคำร้องออนไลน์ หรือขอรับบริการต่างๆ จากเทศบาลตำบลหัวดงโดยตรง</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772932288/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.PIuwA52oaxEhiyMuBTPm0T4K9Fo1FRE7SEirYbBPbG0_ndlgqi.jpg" 
+                          alt="รับแจ้งเรื่องราวร้องทุกข์" 
+                          className="w-full h-auto rounded-xl shadow-sm object-contain"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100 border-t-4 border-t-amber-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                      <h4 className="font-bold text-base md:text-lg text-slate-800 mb-3 flex items-center gap-2">
+                        <CheckCircle className="w-5 h-5 text-amber-500" /> 2. ประเมินความพึงพอใจ
+                      </h4>
+                      <p className="text-sm text-slate-600 mb-5 leading-relaxed">แบบสอบถามเพื่อพัฒนาแชตบอต พร้อมหน้า Dashboard แสดงสถิติผลการประเมินแบบเรียลไทม์</p>
+                      <div className="w-full bg-slate-50 p-2 sm:p-3 rounded-2xl shadow-inner border border-slate-200">
+                        <img 
+                          src="https://res.cloudinary.com/dygneumft/image/upload/v1772932261/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/IMG_0259_vbsbok.jpg" 
+                          alt="ประเมินความพึงพอใจ" 
+                          className="w-full h-auto rounded-xl shadow-sm object-contain"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            },
+            about: {
+              id: 'about',
+              title: 'เบื้องหลังนวัตกรรม',
+              subtitle: 'การพัฒนาระบบและเครดิตแพลตฟอร์มที่เกี่ยวข้อง',
+              icon: <Lightbulb className="w-6 h-6" />,
+              color: 'slate',
+              content: (
+                <div className="space-y-5 md:space-y-6 animate-in fade-in duration-500">
+                  <div className="bg-gradient-to-r from-slate-50 to-gray-50 p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-inner">
+                    <h3 className="text-lg md:text-xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                      <HeartHandshake className="w-5 h-5 md:w-6 md:h-6 text-indigo-500" />
+                      แนวคิดการพัฒนานวัตกรรม
+                    </h3>
+                    <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                      นวัตกรรม <strong>LINE Chatbot กองการศึกษา เทศบาลตำบลหัวดง</strong> เกิดขึ้นจากความมุ่งมั่นที่จะยกระดับการให้บริการประชาชนและผู้ปกครอง 
+                      โดยการนำเทคโนโลยีดิจิทัลมาประยุกต์ใช้ (Digital Transformation) เพื่อให้ผู้ใช้งานสามารถเข้าถึงข้อมูลข่าวสาร 
+                      สื่อการเรียนการสอน บริการยืม-คืนอุปกรณ์กีฬา และระบบประเมินพัฒนาการเด็กได้อย่างสะดวกรวดเร็ว ทุกที่ทุกเวลาตลอด 24 ชั่วโมง
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-5 md:p-6 rounded-3xl shadow-[0_2px_15px_rgb(0,0,0,0.03)] border border-slate-100">
+                    <h3 className="text-lg md:text-xl font-bold text-slate-800 mb-5 flex items-center gap-2">
+                      <Code className="w-5 h-5 md:w-6 md:h-6 text-indigo-500" />
+                      แพลตฟอร์มและเทคโนโลยีที่ใช้ (Credits)
+                    </h3>
+                    <p className="text-sm md:text-base text-slate-600 mb-6 leading-relaxed">
+                      ระบบนี้สามารถพัฒนาจนสำเร็จลุล่วงได้ ด้วยการบูรณาการและเชื่อมโยงแพลตฟอร์มระดับโลกและระดับประเทศเข้าด้วยกัน ขอขอบคุณผู้ให้บริการแพลตฟอร์มดังต่อไปนี้:
+                    </p>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-green-300 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-green-600 mb-1">LINE Official Account</h4>
+                        <p className="text-xs md:text-sm text-slate-600">เป็นช่องทาง (Frontend) หลักในการเชื่อมต่อและโต้ตอบกับประชาชนผ่าน Rich Menu และ Flex Message ที่ออกแบบมาให้ใช้งานง่าย</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-blue-300 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-blue-600 mb-1">ABDUL / AI for Thai (NECTEC)</h4>
+                        <p className="text-xs md:text-sm text-slate-600">แพลตฟอร์ม AI สัญชาติไทยที่เป็นหัวใจหลัก (Engine) ในการประมวลผลคีย์เวิร์ดข้อความและสร้างโครงสร้างแชตบอตแบบอัตโนมัติ</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-amber-400 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-amber-600 mb-1">Google Workspace</h4>
+                        <p className="text-xs md:text-sm text-slate-600">นำ Forms, Apps Script, Sheets และ Drive มาประยุกต์ใช้รับข้อมูลและเป็นฐานข้อมูล (Backend) สำหรับระบบส่งงาน, ผลประเมินพัฒนาการ และระบบยืม-คืนอุปกรณ์กีฬา</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-slate-400 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-slate-700 mb-1">GitHub Pages</h4>
+                        <p className="text-xs md:text-sm text-slate-600">โฮสติ้งฟรีที่มีความเสถียรสูง ถูกนำมาใช้ฝากไฟล์หน้าเว็บไซต์ (Web Hosting) โค้ดระบบยืม-คืนอุปกรณ์กีฬา และเว็บแอปพลิเคชันย่อยต่างๆ ทั้งหมดในระบบ</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-teal-400 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-teal-600 mb-1">Glide Apps</h4>
+                        <p className="text-xs md:text-sm text-slate-600">เครื่องมือสร้างแอปพลิเคชัน (No-Code) ที่นำมาประยุกต์ใช้เป็นช่องทางผ่าน (Portal) ให้ผู้ใช้งานสามารถติดตั้งแอปพลิเคชันศูนย์พัฒนาเด็กเล็ก (ศพด.) ลงบนมือถือได้อย่างสะดวก</p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-indigo-400 hover:shadow-sm transition-all">
+                        <h4 className="font-bold text-indigo-600 mb-1">Looker Studio</h4>
+                        <p className="text-xs md:text-sm text-slate-600">เครื่องมือวิเคราะห์ข้อมูลที่ถูกนำมาใช้สร้าง Dashboard สรุปความพึงพอใจและสถิติเรื่องร้องทุกข์แบบเรียลไทม์</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            }
+          };
+
+          const activeData = manualData[activeTab];
+          const tTheme = themes[activeData.color];
+
+          return (
+            <div className="min-h-screen bg-[#F8FAFC] p-3 sm:p-4 md:p-8 font-sans pb-24 md:pb-12 selection:bg-indigo-100 selection:text-indigo-900">
+              <div className="max-w-6xl mx-auto space-y-5 md:space-y-8">
+                
+                {/* Premium Header Banner */}
+                <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-[2rem] shadow-xl shadow-indigo-200/50 p-6 sm:p-8 md:p-10 text-white relative overflow-hidden">
+                  <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-3xl"></div>
+                  <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 rounded-full bg-blue-300 opacity-20 blur-2xl"></div>
+                  
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 text-center sm:text-left">
+                    <div className="shrink-0 p-2 bg-white/20 backdrop-blur-md rounded-[2rem] border border-white/30 shadow-lg relative group">
+                      <div className="absolute inset-0 bg-white/40 rounded-[2rem] blur-md group-hover:blur-lg transition-all duration-300 opacity-0 group-hover:opacity-100"></div>
+                      <img 
+                        src="https://res.cloudinary.com/dygneumft/image/upload/v1772933483/line%20chat%20bot/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD/att.ff8V5avaSsH2aB2oq1-HKmIMbF64pMiCg4BizpFy3kg_p5958c.jpg" 
+                        alt="LINE Chatbot Icon" 
+                        className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-3xl object-cover shadow-sm bg-white"
+                      />
+                    </div>
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase mb-3 sm:mb-4 border border-white/30 shadow-sm">
+                        <BookOpen className="w-3.5 h-3.5" /> User Manual
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">คู่มือการใช้งาน LINE Chatbot</h1>
+                      <p className="text-indigo-100 text-sm sm:text-base md:text-lg font-medium opacity-90 max-w-xl leading-relaxed mx-auto sm:mx-0">
+                        กองการศึกษา เทศบาลตำบลหัวดง อำเภอลับแล จังหวัดอุตรดิตถ์
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col lg:flex-row gap-5 md:gap-8 relative">
+                  
+                  {/* Sidebar Navigation */}
+                  <div className={`w-full lg:w-1/3 xl:w-1/4 flex-col gap-2.5 ${isMobileViewOpen ? 'hidden lg:flex' : 'flex'}`}>
+                    <h3 className="font-bold text-slate-400 px-3 pb-1 text-xs uppercase tracking-widest">สารบัญคู่มือ</h3>
+                    {Object.values(manualData).map((menu) => {
+                      const menuTheme = themes[menu.color];
+                      const isActive = activeTab === menu.id;
+                      return (
+                        <button
+                          key={menu.id}
+                          onClick={() => handleMenuClick(menu.id)}
+                          className={`flex items-center justify-between p-4 rounded-2xl transition-all duration-300 font-bold text-left border ${
+                            isActive 
+                              ? `${menuTheme.activeBg} ${menuTheme.activeText} shadow-md border-transparent scale-[1.02]` 
+                              : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-50 hover:border-slate-200 hover:shadow-sm'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <div className={`p-2 rounded-xl transition-colors ${isActive ? 'bg-white/20' : menuTheme.light}`}>
+                              {React.cloneElement(menu.icon, { className: `w-5 h-5 ${isActive ? 'text-white' : menuTheme.icon}` })}
+                            </div>
+                            <span className="text-sm md:text-base tracking-wide">{menu.title}</span>
+                          </div>
+                          {isActive && <ChevronRight className="w-5 h-5 opacity-70 hidden lg:block" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Main Content Area */}
+                  <div className={`w-full lg:w-2/3 xl:w-3/4 ${isMobileViewOpen ? 'block' : 'hidden lg:block'}`}>
+                    <div className="bg-white rounded-[2rem] shadow-sm p-4 sm:p-6 md:p-10 min-h-[600px] border border-slate-100 relative overflow-hidden">
+                      
+                      <div className={`absolute top-0 left-0 right-0 h-1.5 ${tTheme.activeBg} opacity-80`}></div>
+
+                      {/* Sticky Mobile Back Button */}
+                      <div className="lg:hidden sticky top-0 z-30 bg-white/80 backdrop-blur-xl flex justify-between items-center pb-3 mb-5 pt-3 -mt-4 border-b border-slate-100/50 rounded-b-xl">
+                        <button 
+                          onClick={handleClose}
+                          className="flex items-center gap-2 text-slate-600 hover:text-slate-900 bg-slate-100/80 active:bg-slate-200 px-4 py-2.5 rounded-xl font-bold text-sm transition-all"
+                        >
+                          <ArrowLeft className="w-4 h-4" /> กลับหน้าสารบัญ
+                        </button>
+                        <button onClick={handleClose} className="text-slate-400 hover:text-rose-500 active:bg-rose-50 p-2.5 rounded-xl transition-colors">
+                          <X className="w-6 h-6" />
+                        </button>
+                      </div>
+
+                      {/* Tab Header */}
+                      <div className="border-b border-slate-100/60 pb-5 md:pb-8 mb-6 md:mb-8">
+                        <div className="flex items-center gap-4 md:gap-5 mb-3">
+                          <div className={`p-3 md:p-4 ${tTheme.light} ${tTheme.icon} rounded-2xl shrink-0 shadow-inner`}>
+                            {React.cloneElement(activeData.icon, { className: "w-6 h-6 md:w-8 md:h-8" })}
+                          </div>
+                          <div>
+                            <h2 className={`text-2xl md:text-3xl font-extrabold ${tTheme.text} tracking-tight`}>{activeData.title}</h2>
+                            <p className="text-slate-500 mt-1 md:text-base text-sm leading-relaxed">{activeData.subtitle}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Dynamic Content */}
+                      {activeData.content}
+
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
